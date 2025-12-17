@@ -1,0 +1,1 @@
+﻿CKEDITOR.plugins.setLang("font","es",{fontSize:{label:"Tamanio",voiceLabel:"Tamanio de fuente",panelTitle:"Tamanio"},label:"Fuente",panelTitle:"Fuente",voiceLabel:"Fuente"});

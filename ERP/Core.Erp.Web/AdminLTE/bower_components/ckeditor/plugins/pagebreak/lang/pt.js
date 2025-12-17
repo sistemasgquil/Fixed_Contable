@@ -1,0 +1,1 @@
+﻿CKEDITOR.plugins.setLang("pagebreak","pt",{alt:"Quebra de Pagina",toolbar:"Inserir quebra de Pagina"});

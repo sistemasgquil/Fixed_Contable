@@ -1,0 +1,1 @@
+﻿CKEDITOR.plugins.setLang("pagebreak","es-mx",{alt:"Salto de Pagina",toolbar:"Insertar un salto de Pagina para imprimir"});

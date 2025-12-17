@@ -1,0 +1,249 @@
+﻿CREATE VIEW web.vwcxc_cobro_det
+AS
+SELECT        dbo.cxc_cobro_det.IdEmpresa, dbo.cxc_cobro_det.IdSucursal, dbo.cxc_cobro_det.IdCobro, dbo.cxc_cobro_det.secuencial, dbo.cxc_cobro_det.dc_TipoDocumento, dbo.cxc_cobro_det.IdBodega_Cbte, 
+                         dbo.cxc_cobro_det.IdCbte_vta_nota, dbo.cxc_cobro_det.dc_ValorPago, dbo.cxc_cobro_det.IdCobro_tipo, dbo.cxc_cobro_det.dc_TipoDocumento + '-' + CAST(CAST(ISNULL(dbo.fa_factura.vt_NumFactura, 
+                         ISNULL(dbo.fa_notaCreDeb.NumNota_Impresa, dbo.fa_notaCreDeb.CodNota)) AS VARCHAR) AS VARCHAR(20)) AS vt_NumFactura, ISNULL(dbo.fa_factura.vt_Observacion, dbo.fa_notaCreDeb.sc_observacion) 
+                         AS vt_Observacion, ISNULL(dbo.fa_factura.CodCbteVta, dbo.fa_notaCreDeb.CodNota) AS CodDoc, ISNULL(CAST(dbo.fa_factura_resumen.SubtotalConDscto AS float), 0) 
+                         + ISNULL(CAST(dbo.fa_notaCreDeb_resumen.SubtotalConDscto AS float), 0) AS vt_Subtotal, ISNULL(CAST(dbo.fa_factura_resumen.ValorIVA AS float), 0) 
+                         + ISNULL(CAST(dbo.fa_notaCreDeb_resumen.ValorIVA AS float), 0) AS vt_iva, ISNULL(CAST(dbo.fa_factura_resumen.Total AS float), 0) + ISNULL(CAST(dbo.fa_notaCreDeb_resumen.Total AS float), 0) AS vt_total, 
+                         ISNULL(cobro.ValorCobrado, 0) AS ValorCobrado, ROUND(ISNULL(CAST(dbo.fa_factura_resumen.Total AS float), 0) + ISNULL(CAST(dbo.fa_notaCreDeb_resumen.Total AS float), 0) - ISNULL(cobro.ValorCobrado, 0), 
+                         2) AS saldo, ISNULL(CAST(dbo.fa_factura_resumen.Total AS float), 0) + ISNULL(CAST(dbo.fa_notaCreDeb_resumen.Total AS float), 0) - ISNULL(cobro.ValorCobrado, 0) 
+                         + dbo.cxc_cobro_det.dc_ValorPago AS saldo_sin_cobro, ISNULL(dbo.fa_factura.vt_fecha, dbo.fa_notaCreDeb.no_fecha) AS vt_fecha, ISNULL(dbo.fa_factura.vt_fech_venc, dbo.fa_notaCreDeb.no_fecha_venc) 
+                         AS vt_fech_venc, ISNULL(dbo.fa_factura.IdCliente, dbo.fa_notaCreDeb.IdCliente) AS IdCliente, ISNULL(dbo.fa_cliente_contactos.Nombres, dbo.tb_persona.pe_nombreCompleto) AS pe_nombreCompleto, 
+                         dbo.cxc_cobro_det.IdNotaCredito, dbo.cxc_cobro_det.dc_ValorProntoPago, dbo.fa_factura_resumen.IdAnio, dbo.fa_factura_resumen.IdPlantilla, ISNULL(dbo.fa_factura.IdPuntoVta, dbo.fa_notaCreDeb.IdPuntoVta) 
+                         AS IdPuntoVta, ISNULL(dbo.fa_factura.IdAlumno, dbo.fa_notaCreDeb.IdAlumno) AS IdAlumno
+FROM            dbo.tb_persona INNER JOIN
+                         dbo.fa_notaCreDeb_resumen INNER JOIN
+                         dbo.fa_notaCreDeb ON dbo.fa_notaCreDeb_resumen.IdEmpresa = dbo.fa_notaCreDeb.IdEmpresa AND dbo.fa_notaCreDeb_resumen.IdSucursal = dbo.fa_notaCreDeb.IdSucursal AND 
+                         dbo.fa_notaCreDeb_resumen.IdBodega = dbo.fa_notaCreDeb.IdBodega AND dbo.fa_notaCreDeb_resumen.IdNota = dbo.fa_notaCreDeb.IdNota INNER JOIN
+                         dbo.fa_cliente ON dbo.fa_notaCreDeb.IdEmpresa = dbo.fa_cliente.IdEmpresa AND dbo.fa_notaCreDeb.IdCliente = dbo.fa_cliente.IdCliente ON 
+                         dbo.tb_persona.IdPersona = dbo.fa_cliente.IdPersona RIGHT OUTER JOIN
+                         dbo.cxc_cobro_det ON dbo.fa_notaCreDeb.IdEmpresa = dbo.cxc_cobro_det.IdEmpresa AND dbo.fa_notaCreDeb.IdSucursal = dbo.cxc_cobro_det.IdSucursal AND 
+                         dbo.fa_notaCreDeb.IdBodega = dbo.cxc_cobro_det.IdBodega_Cbte AND dbo.fa_notaCreDeb.IdNota = dbo.cxc_cobro_det.IdCbte_vta_nota AND 
+                         dbo.fa_notaCreDeb.CodDocumentoTipo = dbo.cxc_cobro_det.dc_TipoDocumento LEFT OUTER JOIN
+                         dbo.fa_cliente_contactos INNER JOIN
+                         dbo.fa_factura INNER JOIN
+                         dbo.fa_factura_resumen ON dbo.fa_factura.IdEmpresa = dbo.fa_factura_resumen.IdEmpresa AND dbo.fa_factura.IdSucursal = dbo.fa_factura_resumen.IdSucursal AND 
+                         dbo.fa_factura.IdBodega = dbo.fa_factura_resumen.IdBodega AND dbo.fa_factura.IdCbteVta = dbo.fa_factura_resumen.IdCbteVta ON dbo.fa_cliente_contactos.IdEmpresa = dbo.fa_factura.IdEmpresa AND 
+                         dbo.fa_cliente_contactos.IdCliente = dbo.fa_factura.IdCliente ON dbo.cxc_cobro_det.IdEmpresa = dbo.fa_factura.IdEmpresa AND dbo.cxc_cobro_det.IdSucursal = dbo.fa_factura.IdSucursal AND 
+                         dbo.cxc_cobro_det.IdBodega_Cbte = dbo.fa_factura.IdBodega AND dbo.cxc_cobro_det.IdCbte_vta_nota = dbo.fa_factura.IdCbteVta AND 
+                         dbo.cxc_cobro_det.dc_TipoDocumento = dbo.fa_factura.vt_tipoDoc LEFT OUTER JOIN
+                             (SELECT        IdEmpresa, IdSucursal, IdBodega_Cbte, IdCbte_vta_nota, dc_TipoDocumento, SUM(dc_ValorPago) AS ValorCobrado
+                               FROM            dbo.cxc_cobro_det AS det
+                               WHERE        (estado = 'A')
+                               GROUP BY IdEmpresa, IdSucursal, IdBodega_Cbte, IdCbte_vta_nota, dc_TipoDocumento) AS cobro ON cobro.IdEmpresa = dbo.cxc_cobro_det.IdEmpresa AND 
+                         cobro.IdSucursal = dbo.cxc_cobro_det.IdSucursal AND cobro.IdBodega_Cbte = dbo.cxc_cobro_det.IdBodega_Cbte AND cobro.IdCbte_vta_nota = dbo.cxc_cobro_det.IdCbte_vta_nota AND 
+                         cobro.dc_TipoDocumento = dbo.cxc_cobro_det.dc_TipoDocumento
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_DiagramPaneCount', @value = 2, @level0type = N'SCHEMA', @level0name = N'web', @level1type = N'VIEW', @level1name = N'vwcxc_cobro_det';
+
+
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_DiagramPane2', @value = N'15
+            End
+            DisplayFlags = 280
+            TopColumn = 0
+         End
+         Begin Table = "fa_factura_resumen"
+            Begin Extent = 
+               Top = 1236
+               Left = 38
+               Bottom = 1366
+               Right = 257
+            End
+            DisplayFlags = 280
+            TopColumn = 0
+         End
+         Begin Table = "cobro"
+            Begin Extent = 
+               Top = 986
+               Left = 551
+               Bottom = 1356
+               Right = 792
+            End
+            DisplayFlags = 280
+            TopColumn = 0
+         End
+      End
+   End
+   Begin SQLPane = 
+   End
+   Begin DataPane = 
+      Begin ParameterDefaults = ""
+      End
+      Begin ColumnWidths = 9
+         Width = 284
+         Width = 1500
+         Width = 1500
+         Width = 1500
+         Width = 1500
+         Width = 1500
+         Width = 1500
+         Width = 1500
+         Width = 1500
+      End
+   End
+   Begin CriteriaPane = 
+      Begin ColumnWidths = 11
+         Column = 1440
+         Alias = 900
+         Table = 1170
+         Output = 720
+         Append = 1400
+         NewValue = 1170
+         SortType = 1350
+         SortOrder = 1410
+         GroupBy = 1350
+         Filter = 1350
+         Or = 1350
+         Or = 1350
+         Or = 1350
+      End
+   End
+End
+', @level0type = N'SCHEMA', @level0name = N'web', @level1type = N'VIEW', @level1name = N'vwcxc_cobro_det';
+
+
+
+
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_DiagramPane1', @value = N'[0E232FF0-B466-11cf-A24F-00AA00A3EFFF, 1.00]
+Begin DesignProperties = 
+   Begin PaneConfigurations = 
+      Begin PaneConfiguration = 0
+         NumPanes = 4
+         Configuration = "(H (1[26] 4[26] 3[8] 2) )"
+      End
+      Begin PaneConfiguration = 1
+         NumPanes = 3
+         Configuration = "(H (1 [50] 4 [25] 3))"
+      End
+      Begin PaneConfiguration = 2
+         NumPanes = 3
+         Configuration = "(H (1 [50] 2 [25] 3))"
+      End
+      Begin PaneConfiguration = 3
+         NumPanes = 3
+         Configuration = "(H (4 [30] 2 [40] 3))"
+      End
+      Begin PaneConfiguration = 4
+         NumPanes = 2
+         Configuration = "(H (1 [56] 3))"
+      End
+      Begin PaneConfiguration = 5
+         NumPanes = 2
+         Configuration = "(H (2 [66] 3))"
+      End
+      Begin PaneConfiguration = 6
+         NumPanes = 2
+         Configuration = "(H (4 [50] 3))"
+      End
+      Begin PaneConfiguration = 7
+         NumPanes = 1
+         Configuration = "(V (3))"
+      End
+      Begin PaneConfiguration = 8
+         NumPanes = 3
+         Configuration = "(H (1[56] 4[18] 2) )"
+      End
+      Begin PaneConfiguration = 9
+         NumPanes = 2
+         Configuration = "(H (1 [75] 4))"
+      End
+      Begin PaneConfiguration = 10
+         NumPanes = 2
+         Configuration = "(H (1[66] 2) )"
+      End
+      Begin PaneConfiguration = 11
+         NumPanes = 2
+         Configuration = "(H (4 [60] 2))"
+      End
+      Begin PaneConfiguration = 12
+         NumPanes = 1
+         Configuration = "(H (1) )"
+      End
+      Begin PaneConfiguration = 13
+         NumPanes = 1
+         Configuration = "(V (4))"
+      End
+      Begin PaneConfiguration = 14
+         NumPanes = 1
+         Configuration = "(V (2))"
+      End
+      ActivePaneConfig = 0
+   End
+   Begin DiagramPane = 
+      Begin Origin = 
+         Top = -720
+         Left = 0
+      End
+      Begin Tables = 
+         Begin Table = "tb_persona"
+            Begin Extent = 
+               Top = 7
+               Left = 48
+               Bottom = 170
+               Right = 338
+            End
+            DisplayFlags = 280
+            TopColumn = 0
+         End
+         Begin Table = "fa_notaCreDeb_resumen"
+            Begin Extent = 
+               Top = 726
+               Left = 38
+               Bottom = 856
+               Right = 257
+            End
+            DisplayFlags = 280
+            TopColumn = 0
+         End
+         Begin Table = "fa_notaCreDeb"
+            Begin Extent = 
+               Top = 343
+               Left = 48
+               Bottom = 506
+               Right = 294
+            End
+            DisplayFlags = 280
+            TopColumn = 0
+         End
+         Begin Table = "fa_cliente"
+            Begin Extent = 
+               Top = 511
+               Left = 48
+               Bottom = 674
+               Right = 320
+            End
+            DisplayFlags = 280
+            TopColumn = 0
+         End
+         Begin Table = "cxc_cobro_det"
+            Begin Extent = 
+               Top = 679
+               Left = 48
+               Bottom = 1234
+               Right = 294
+            End
+            DisplayFlags = 280
+            TopColumn = 0
+         End
+         Begin Table = "fa_cliente_contactos"
+            Begin Extent = 
+               Top = 847
+               Left = 48
+               Bottom = 1010
+               Right = 258
+            End
+            DisplayFlags = 280
+            TopColumn = 0
+         End
+         Begin Table = "fa_factura"
+            Begin Extent = 
+               Top = 1015
+               Left = 48
+               Bottom = 1178
+               Right = 3', @level0type = N'SCHEMA', @level0name = N'web', @level1type = N'VIEW', @level1name = N'vwcxc_cobro_det';
+
+
+

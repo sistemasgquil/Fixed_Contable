@@ -1,0 +1,1 @@
+﻿CKEDITOR.plugins.setLang("font","es-mx",{fontSize:{label:"Tamanio",voiceLabel:"Tamanio de letra",panelTitle:"Tamanio de letra"},label:"Letra",panelTitle:"Nombre de letra",voiceLabel:"Letra"});
